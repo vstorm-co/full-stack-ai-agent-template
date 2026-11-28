@@ -74,6 +74,8 @@ class WebhookHandler:
                 await stripe_event_repo.mark_failed(self.db, db_event=db_event, error=str(exc))
             except Exception:
                 logger.exception("webhook_mark_failed_error", extra={"event_id": event.id})
+            # Re-raise so the route answers non-2xx and Stripe retries the event.
+            raise
 
 {%- else %}
 """webhook_handler — not enabled (enable_billing=false)."""

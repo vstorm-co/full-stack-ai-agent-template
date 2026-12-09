@@ -756,6 +756,9 @@ def prompt_sandbox_backend(ai_framework: AIFrameworkType) -> str:
         choices.append(
             questionary.Choice("Daytona workspace (cloud dev environment)", value="daytona"),
         )
+        choices.append(
+            questionary.Choice("Floo sandbox (isolated cloud sandbox)", value="floo"),
+        )
 
     return cast(
         str,

@@ -9,7 +9,7 @@ The template supports 5 AI frameworks for building intelligent agents:
 | Framework | Description | Best For |
 |-----------|-------------|----------|
 | **Pydantic AI** | Type-safe AI with Pydantic integration + WebSearch/WebFetch built-in | Simple agents, type safety, web-capable |
-| **Pydantic Deep Agents** | Deep agentic coding assistant with filesystem tools, Docker/Daytona sandbox | Code generation, file manipulation |
+| **Pydantic Deep Agents** | Deep agentic coding assistant with filesystem tools, Docker/Daytona/Floo sandbox | Code generation, file manipulation |
 | **LangChain** | Comprehensive AI tooling ecosystem | Complex chains, many integrations |
 | **LangGraph** | Graph-based ReAct agents | Multi-step reasoning, tool loops |
 | **DeepAgents** | Agentic framework with subagent delegation | Advanced multi-step tasks |
@@ -23,6 +23,31 @@ fastapi-fullstack create my_project --ai-framework langchain
 fastapi-fullstack create my_project --ai-framework langgraph
 fastapi-fullstack create my_project --ai-framework deepagents
 ```
+
+### Sandbox backends (Pydantic Deep Agents)
+
+When the Pydantic Deep framework is selected, the interactive generator asks
+which sandbox environment the agent works in (`sandbox_backend`):
+
+| Backend | Description |
+|---------|-------------|
+| `state` | In-memory workspace, ephemeral (default) |
+| `daytona` | Daytona cloud workspace |
+| `floo` | Floo sandbox: an isolated cloud sandbox whose files live in a Floo workspace, with a micro-VM attached only while a command runs |
+
+Selecting `floo` adds the [`floo-sandbox`](https://pypi.org/project/floo-sandbox/)
+package to the generated project and wires a `FlooWorkspace` in
+`backend/app/agents/pydantic_deep_assistant.py`, modeled on the Daytona
+workspace. Set the Floo API key in the generated project's environment before
+running it:
+
+```bash
+FLOO_API_KEY=<your Floo API key>   # FLOO_KEY is also accepted as an alias
+# For a personal key, also set FLOO_ORG_ID to the org the sandboxes act in
+```
+
+The runtime backend can be switched later with the
+`PYDANTIC_DEEP_BACKEND_TYPE` setting (`state`, `daytona`, or `floo`).
 
 ---
 

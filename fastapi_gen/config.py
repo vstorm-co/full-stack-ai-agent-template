@@ -318,7 +318,7 @@ class ProjectConfig(BaseModel):
     enable_file_storage: bool = False
     ai_framework: AIFrameworkType = AIFrameworkType.PYDANTIC_AI
     llm_provider: LLMProviderType = LLMProviderType.OPENAI
-    sandbox_backend: str = "state"  # "state" or "daytona" (for DeepAgents/PydanticDeep)
+    sandbox_backend: str = "state"  # "state", "daytona" or "floo" (for DeepAgents/PydanticDeep)
     enable_webhooks: bool = False
     enable_langsmith: bool = False
     enable_web_search: bool = False

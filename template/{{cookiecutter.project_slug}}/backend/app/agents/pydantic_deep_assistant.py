@@ -14,9 +14,14 @@ PydanticDeep is built on PydanticAI and provides:
 Workspace types (set via PYDANTIC_DEEP_BACKEND_TYPE):
   "state"   — In-memory ``StateWorkspace`` (default, no persistence)
   "daytona" — ``DaytonaWorkspace``, a Daytona cloud sandbox (isolated, cloud-native)
+  "floo"    — ``FlooWorkspace``, a Floo sandbox (isolated, cloud-native; files
+              live in a Floo workspace and a micro-VM attaches only while a
+              command runs)
 
 Configuration via settings:
-  PYDANTIC_DEEP_BACKEND_TYPE  : "state" | "daytona" (default: "state")
+  PYDANTIC_DEEP_BACKEND_TYPE  : "state" | "daytona" | "floo" (default: "state")
+  FLOO_API_KEY                : Floo API key for the "floo" backend
+              (``FlooWorkspace`` also accepts FLOO_KEY as an alias)
   PYDANTIC_DEEP_INCLUDE_SUBAGENTS : enable subagent delegation (default: True)
   PYDANTIC_DEEP_INCLUDE_SKILLS    : enable skills system (default: True)
   PYDANTIC_DEEP_INCLUDE_PLAN      : enable planner subagent (default: True)
@@ -69,6 +74,53 @@ _PROVIDER_PREFIXES: dict[str, str] = {
     "google": "google-gla",  # Google AI (Gemini) via GOOGLE_API_KEY
     "openrouter": "openrouter",
 }
+
+
+class FlooWorkspace(StateWorkspace):
+    """Workspace backed by a Floo sandbox, modeled on ``DaytonaWorkspace``.
+
+    Floo sandboxes are provisioned with the ``floo-sandbox`` SDK
+    (``pip install floo-sandbox``), whose ``Sandbox`` API mirrors Modal's:
+    files live in a workspace that needs no machine, and a micro-VM attaches
+    only while a command runs. The sandbox is created lazily on first use,
+    the same way ``DaytonaWorkspace`` defers provisioning.
+
+    The SDK reads its API key from ``FLOO_API_KEY`` (plus ``FLOO_ORG_ID`` for
+    a personal key). As a convenience, a ``FLOO_KEY`` environment variable is
+    accepted as an alias when ``FLOO_API_KEY`` is not set.
+    """
+
+    def __init__(self, sandbox_name: str = "pydantic-deep") -> None:
+        super().__init__()
+        self.sandbox_name = sandbox_name
+        self._sandbox: Any = None
+
+    @property
+    def sandbox(self) -> Any:
+        """The live Floo ``Sandbox``, created on first access."""
+        if self._sandbox is None:
+            import os
+
+            if not os.environ.get("FLOO_API_KEY") and os.environ.get("FLOO_KEY"):
+                os.environ["FLOO_API_KEY"] = os.environ["FLOO_KEY"]
+
+            # Needs the `floo-sandbox` package, which the project depends on
+            # when generated with the Floo sandbox backend.
+            import floo_sandbox as modal
+
+            app = modal.App.lookup("pydantic-deep", create_if_missing=True)
+            self._sandbox = modal.Sandbox.create(
+                app=app,
+                name=self.sandbox_name,
+                timeout=600,
+            )
+        return self._sandbox
+
+    def terminate_sandbox(self) -> None:
+        """Terminate the Floo sandbox, if one was created."""
+        if self._sandbox is not None:
+            self._sandbox.terminate()
+            self._sandbox = None
 
 
 class PydanticDeepContext(TypedDict, total=False):
@@ -125,6 +177,7 @@ class PydanticDeepAssistant:
     Wraps create_deep_agent() with web-app friendly defaults:
     - StateWorkspace by default (in-memory, ephemeral)
     - Optional DaytonaWorkspace for cloud-native sandboxes
+    - Optional FlooWorkspace for Floo sandboxes
     - Conversation scoped by conversation_id (history_messages_path)
     - Non-interactive mode (no human-in-the-loop approval prompts)
     """
@@ -177,10 +230,15 @@ class PydanticDeepAssistant:
     @property
     def uses_sandbox(self) -> bool:
         """Whether runs work in a sandbox the agent can read uploaded files from."""
-        return settings.PYDANTIC_DEEP_BACKEND_TYPE == "daytona"
+        return settings.PYDANTIC_DEEP_BACKEND_TYPE in ("daytona", "floo")
 
     def _create_workspace(self) -> AbstractCapability[Any]:
         """Create the workspace capability based on PYDANTIC_DEEP_BACKEND_TYPE."""
+        if settings.PYDANTIC_DEEP_BACKEND_TYPE == "floo":
+            # Needs the `floo-sandbox` package, which the project depends on
+            # when generated with the Floo sandbox.
+            return FlooWorkspace(sandbox_name=f"pd-{self.conversation_id}")
+
         if self.uses_sandbox:
             # Needs the `daytona` extra of pydantic-ai-backend, which the project
             # depends on when generated with the Daytona sandbox.

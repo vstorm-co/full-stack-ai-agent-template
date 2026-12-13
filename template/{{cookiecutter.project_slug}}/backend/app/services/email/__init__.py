@@ -12,6 +12,11 @@ def get_email_provider() -> EmailProvider:
             from app.services.email.providers.resend import ResendProvider
             return ResendProvider(api_key=settings.RESEND_API_KEY)
 {%- endif %}
+{%- if cookiecutter.email_provider == "sequenzy" %}
+        case "sequenzy":
+            from app.services.email.providers.sequenzy import SequenzyProvider
+            return SequenzyProvider(api_key=settings.SEQUENZY_API_KEY)
+{%- endif %}
 {%- if cookiecutter.email_provider == "smtp" %}
         case "smtp":
             from app.services.email.providers.smtp import SMTPProvider

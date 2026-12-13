@@ -639,7 +639,7 @@ def new(output: Path | None, no_input: bool, name: str | None, minimal: bool) ->
 @click.option("--email", is_flag=True, default=False, help="Enable transactional email")
 @click.option(
     "--email-provider",
-    type=click.Choice(["resend", "smtp", "log"]),
+    type=click.Choice(["resend", "sequenzy", "smtp", "log"]),
     default="log",
     help="Email provider (default: log — prints to console)",
 )

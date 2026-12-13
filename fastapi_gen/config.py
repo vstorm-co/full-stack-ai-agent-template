@@ -189,6 +189,7 @@ class EmailProviderType(StrEnum):
     """Supported transactional email providers."""
 
     RESEND = "resend"
+    SEQUENZY = "sequenzy"
     SMTP = "smtp"
     LOG = "log"  # Prints to console — useful for development
 

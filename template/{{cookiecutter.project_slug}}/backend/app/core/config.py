@@ -655,6 +655,8 @@ class Settings(BaseSettings):
     EMAIL_REPLY_TO: str | None = None
 {%- if cookiecutter.email_provider == "resend" %}
     RESEND_API_KEY: str = ""
+{%- elif cookiecutter.email_provider == "sequenzy" %}
+    SEQUENZY_API_KEY: str = ""
 {%- elif cookiecutter.email_provider == "smtp" %}
     SMTP_HOST: str = "localhost"
     SMTP_PORT: int = 587

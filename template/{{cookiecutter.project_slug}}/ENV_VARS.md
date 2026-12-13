@@ -116,6 +116,9 @@ group is for and which are required vs optional.
 {%- if cookiecutter.email_provider == "resend" %}
 | `RESEND_API_KEY` | **required** | — | From resend.com |
 | `EMAIL_FROM` | **required** | — | Verified sender, e.g. `noreply@yourdomain.com` |
+{%- elif cookiecutter.email_provider == "sequenzy" %}
+| `SEQUENZY_API_KEY` | **required** | — | From sequenzy.com |
+| `EMAIL_FROM` | **required** | — | Verified sender, e.g. `noreply@yourdomain.com` |
 {%- elif cookiecutter.email_provider == "smtp" %}
 | `SMTP_HOST` | **required** | — | e.g. `smtp.sendgrid.net` |
 | `SMTP_PORT` | optional | `587` | TLS port |

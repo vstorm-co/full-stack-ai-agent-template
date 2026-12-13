@@ -1290,6 +1290,10 @@ def prompt_email_config() -> tuple[bool, EmailProviderType, bool]:
                         value=EmailProviderType.RESEND,
                     ),
                     questionary.Choice(
+                        "Sequenzy (transactional email HTTP API)",
+                        value=EmailProviderType.SEQUENZY,
+                    ),
+                    questionary.Choice(
                         "SMTP (any SMTP server — SendGrid, SES, Mailgun…)",
                         value=EmailProviderType.SMTP,
                     ),

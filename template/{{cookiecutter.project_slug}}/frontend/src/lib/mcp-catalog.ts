@@ -247,6 +247,17 @@ export const MCP_CATALOG: McpCatalogEntry[] = [
     example: "“How do I configure a managed identity for an Azure Function?”",
   },
   {
+    id: "health-vietnam",
+    category: "research",
+    title: "Health Vietnam",
+    domain: "healthvietnam.com",
+    description:
+      "Bilingual medical guides, 16 clinical & health calculators, and Vietnam healthcare directory — no account needed.",
+    url: "https://healthvietnam.com/mcp",
+    auth: "none",
+    example: "“Calculate eGFR with CKD-EPI 2021 and check WHO Asia-Pacific BMI thresholds.”",
+  },
+  {
     id: "cloudflare-docs",
     category: "developer",
     title: "Cloudflare Docs",

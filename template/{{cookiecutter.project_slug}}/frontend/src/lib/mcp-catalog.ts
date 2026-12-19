@@ -136,6 +136,20 @@ export const MCP_CATALOG: McpCatalogEntry[] = [
     example: "“Compare Apple and Microsoft stock over the last month.”",
   },
   {
+    id: "equibles",
+    category: "finance",
+    title: "Equibles",
+    domain: "equibles.com",
+    description: "Stock prices, financial statements, SEC filings, earnings transcripts and options data.",
+    url: "https://mcp.equibles.com/mcp",
+    auth: "token",
+    tokenHelp: {
+      label: "Get an Equibles API key",
+      url: "https://equibles.com/dashboard/apikeys",
+    },
+    example: "“Summarize Apple's revenue and operating income for the last four quarters.”",
+  },
+  {
     id: "stripe",
     category: "business",
     title: "Stripe",

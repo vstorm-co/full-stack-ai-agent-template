@@ -10,6 +10,7 @@ from fastapi_gen.config import (
     BackgroundTaskType,
     CIType,
     DatabaseType,
+    FrontendType,
     ProjectConfig,
 )
 from fastapi_gen.generator import generate_project
@@ -248,6 +249,61 @@ class TestProjectContents:
         content = main_file.read_text()
         assert "FastAPI" in content
         assert "app = " in content or "app=" in content
+
+
+class TestEnvFileGeneration:
+    """Integration tests for generated env files (FASTAPI_FULLSTACK_RENDER_ONLY)."""
+
+    @pytest.fixture(autouse=True)
+    def _render_only(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("FASTAPI_FULLSTACK_RENDER_ONLY", "1")
+
+    @pytest.mark.parametrize("frontend", [FrontendType.NONE, FrontendType.NEXTJS])
+    def test_env_files_created_when_generate_env_true(
+        self, tmp_path: Path, frontend: FrontendType
+    ) -> None:
+        """backend/.env (and frontend/.env.local when enabled) are pre-configured."""
+        config = ProjectConfig(
+            project_name="env_app",
+            database=DatabaseType.POSTGRESQL,
+            generate_env=True,
+            frontend=frontend,
+            enable_logfire=False,
+            enable_docker=False,
+            enable_precommit=False,
+            ci_type=CIType.NONE,
+            background_tasks=BackgroundTaskType.NONE,
+        )
+        project = generate_project(config, tmp_path)
+
+        backend_env = project / "backend" / ".env"
+        assert backend_env.is_file()
+        env_content = backend_env.read_text(encoding="utf-8")
+        env_example = (project / "backend" / ".env.example").read_text(encoding="utf-8")
+        assert env_content == env_example
+        assert "POSTGRES_DB=env_app" in env_content
+        assert "{{" not in env_content
+
+        frontend_env = project / "frontend" / ".env.local"
+        assert frontend_env.is_file() == (frontend == FrontendType.NEXTJS)
+
+    def test_env_files_absent_when_generate_env_false(self, tmp_path: Path) -> None:
+        """Neither backend/.env nor frontend/.env.local is left when disabled."""
+        config = ProjectConfig(
+            project_name="no_env_app",
+            database=DatabaseType.POSTGRESQL,
+            generate_env=False,
+            frontend=FrontendType.NEXTJS,
+            enable_logfire=False,
+            enable_docker=False,
+            enable_precommit=False,
+            ci_type=CIType.NONE,
+            background_tasks=BackgroundTaskType.NONE,
+        )
+        project = generate_project(config, tmp_path)
+
+        assert not (project / "backend" / ".env").exists()
+        assert not (project / "frontend" / ".env.local").exists()
 
 
 class TestGeneratedAppSmokeTest:

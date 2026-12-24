@@ -687,6 +687,12 @@ if not generate_env:
         os.remove(frontend_env)
         print("Removed frontend/.env.local (generate_env disabled)")
 else:
+    backend_env = os.path.join(os.getcwd(), "backend", ".env")
+    backend_env_example = os.path.join(os.getcwd(), "backend", ".env.example")
+    if not os.path.exists(backend_env) and os.path.exists(backend_env_example):
+        shutil.copyfile(backend_env_example, backend_env)
+        print("Generated backend/.env from .env.example")
+
     if use_frontend:
         frontend_env_local = os.path.join(os.getcwd(), "frontend", ".env.local")
         if not os.path.exists(frontend_env_local):
